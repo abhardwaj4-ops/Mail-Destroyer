@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mail Destroyer - Destroy Your Rejection Emails</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 8px;
+            background: linear-gradient(45deg, #ff6b6b, #ff9ff3, #54a0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            color: #a0a0a0;
+            margin-bottom: 15px;
+        }
+        
+        .controls-top {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .file-upload-btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .file-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .reset-btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            cursor: crosshair;
+        }
+        
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .weapons-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: grid;
+            grid-template-columns: repeat(4, 120px);
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            z-index: 50;
+        }
+        
+        .weapon-btn {
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+            line-height: 1.3;
+        }
+        
+        .weapon-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .weapon-btn.active {
+            border-color: #54a0ff;
+            background: rgba(84, 160, 255, 0.3);
+            box-shadow: 0 0 15px rgba(84, 160, 255, 0.5);
+        }
+        
+        .weapon-emoji {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            z-index: 50;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .stat-label {
+            min-width: 80px;
+            font-size: 13px;
+            color: #a0a0a0;
+        }
+        
+        .stat-bar {
+            width: 120px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b 0%, #ff9ff3 100%);
+            width: 0%;
+            transition: width 0.1s;
+        }
+        
+        .stat-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #ff6b6b;
+            min-width: 35px;
+        }
+        
+        .instruction {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.3);
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .victory {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 72px;
+            font-weight: 900;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
+            animation: victoryPulse 0.5s ease-out;
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        @keyframes victoryPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes confetti {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .no-email {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            flex-direction: column;
+            gap: 20px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .no-email-emoji {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚡ MAIL DESTROYER ⚡</h1>
+        <p>Transform your job search frustrations into satisfying destruction</p>
+    </div>
+    
+    <div class="controls-top">
+        <button class="file-upload-btn" onclick="document.getElementById('fileInput').click()">
+            📤 Upload Email Screenshot/PDF
+        </button>
+        <button class="reset-btn" onclick="resetGame()">
+            🔄 Reset
+        </button>
+    </div>
+    
+    <input type="file" id="fileInput" accept="image/*,.pdf" onchange="handleFileUpload(event)">
+    
+    <div class="game-container" id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div class="stats">
+            <div class="stat-row">
+                <span class="stat-label">Destruction</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="destructionFill"></div>
+                </div>
+                <span class="stat-value" id="destructionValue">0%</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Impact</span>
+                <div class="stat-bar">
+                    <div class="stat-fill" id="impactFill" style="background: linear-gradient(90deg, #54a0ff 0%, #48dbfb 100%);"></div>
+                </div>
+                <span class="stat-value" id="impactValue">0</span>
+            </div>
+        </div>
+        <div class="weapons-panel">
+            <button class="weapon-btn active" data-weapon="flamethrower" onclick="selectWeapon('flamethrower')">
+                <span class="weapon-emoji">🔥</span>
+                Flamethrower
+            </button>
+            <button class="weapon-btn" data-weapon="rocks" onclick="selectWeapon('rocks')">
+                <span class="weapon-emoji">🪨</span>
+                Rocks
+            </button>
+            <button class="weapon-btn" data-weapon="scorpions" onclick="selectWeapon('scorpions')">
+                <span class="weapon-emoji">🦂</span>
+                Scorpions
+            </button>
+            <button class="weapon-btn" data-weapon="hurricane" onclick="selectWeapon('hurricane')">
+                <span class="weapon-emoji">🌪️</span>
+                Hurricane
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== SOUND SYSTEM =====
+        class SoundManager {
+            constructor() {
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            playSound(type, intensity = 1) {
+                const ctx = this.audioContext;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                switch(type) {
+                    case 'flamethrower':
+                        osc.frequency.setValueAtTime(150, now);
+                        osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
+                        osc.type = 'sawtooth';
+                        gain.gain.setValueAtTime(0.15 * intensity, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                        osc.stop(now + 0.2);
+                        break;
+                    case 'rock':
+                        osc.frequency.setValueAtTime(200 + Math.random() * 100, now);
+                        osc.type = 'square';
+                        gain.gain.setValueAtTime(0.2 * intensity, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                        osc.stop(now + 0.15);
+                        break;
+                    case 'scorpion':
+                        osc.frequency.setValueAtTime(300, now);
+                        osc.frequency.oscillate = true;
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.1 * intensity, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                        osc.stop(now + 0.3);
+                        break;
+                    case 'hurricane':
+                        osc.frequency.setValueAtTime(50, now);
+                        osc.frequency.linearRampToValueAtTime(150, now + 0.5);
+                        osc.type = 'triangle';
+                        gain.gain.setValueAtTime(0.12 * intensity, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                        osc.stop(now + 0.5);
+                        break;
+                    case 'impact':
+                        osc.frequency.setValueAtTime(400, now);
+                        osc.frequency.exponentialRampToValueAtTime(50, now + 0.1);
+                        osc.type = 'sine';
+                        gain.gain.setValueAtTime(0.2 * intensity, now);
+                        gain.gain.exponentialRampToValueAtTime(0, now + 0.1);
+                        osc.stop(now + 0.1);
+                        break;
+                    case 'break':
+                        const noise = ctx.createBufferSource();
+                        const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < buffer.length; i++) {
+                            data[i] = Math.random() * 2 - 1;
+                        }
+                        noise.buffer = buffer;
+                        noise.connect(gain);
+                        gain.gain.setValueAtTime(0.3 * intensity, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                        noise.start(now);
+                        noise.stop(now + 0.2);
+                        return;
+                }
+            }
+        }
+        
+        // ===== GAME STATE =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const soundManager = new SoundManager();
+        
+        let gameState = {
+            particles: [],
+            cracks: [],
+            email: null,
+            emailImage: null,
+            currentWeapon: 'flamethrower',
+            health: 100,
+            totalImpact: 0,
+            isDestroyed: false,
+            showVictory: false
+        };
+        
+        // ===== RESIZE HANDLER =====
+        function resizeCanvas() {
+            const container = document.getElementById('gameContainer');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        
+        // ===== FILE UPLOAD =====
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (file.type.startsWith('image/')) {
+                    const img = new Image();
+                    img.onload = () => {
+                        gameState.emailImage = img;
+                        gameState.email = {
+                            x: canvas.width / 2,
+                            y: canvas.height / 2,
+                            width: 120,
+                            height: 80,
+                            vx: 0,
+                            vy: 0,
+                            rotation: 0,
+                            scale: 1
+                        };
+                        gameState.health = 100;
+                        gameState.totalImpact = 0;
+                        gameState.isDestroyed = false;
+                        gameState.showVictory = false;
+                        gameState.cracks = [];
+                        soundManager.playSound('impact', 0.5);
+                    };
+                    img.src = e.target.result;
+                } else if (file.type === 'application/pdf') {
+                    alert('PDF support coming soon! For now, please take a screenshot of the email and upload that.');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // ===== WEAPON SELECTION =====
+        function selectWeapon(weapon) {
+            gameState.currentWeapon = weapon;
+            document.querySelectorAll('.weapon-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-weapon="${weapon}"]`).classList.add('active');
+        }
+        
+        // ===== ATTACK SYSTEM =====
+        canvas.addEventListener('click', (e) => {
+            if (!gameState.email || gameState.isDestroyed) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            handleAttack(x, y);
+        });
+        
+        function handleAttack(x, y) {
+            const email = gameState.email;
+            const dx = x - email.x;
+            const dy = y - email.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            
+            if (dist < 150) {
+                const weapon = gameState.currentWeapon;
+                let damage = 0;
+                
+                switch(weapon) {
+                    case 'flamethrower':
+                        damage = 4;
+                        createFlameAttack(x, y);
+                        soundManager.playSound('flamethrower', 0.8);
+                        break;
+                    case 'rocks':
+                        damage = 6;
+                        createRockAttack(x, y);
+                        soundManager.playSound('rock', 0.9);
+                        break;
+                    case 'scorpions':
+                        damage = 5;
+                        createScorpionAttack(x, y);
+                        soundManager.playSound('scorpion', 0.7);
+                        break;
+                    case 'hurricane':
+                        damage = 7;
+                        createHurricaneAttack(x, y);
+                        soundManager.playSound('hurricane', 0.85);
+                        break;
+                }
+                
+                gameState.health -= damage;
+                gameState.totalImpact += damage;
+                
+                // Physics knockback
+                const knockback = damage / 10;
+                email.vx += (dx / dist) * knockback;
+                email.vy += (dy / dist) * knockback;
+                email.rotation += (Math.random() - 0.5) * 0.5;
+                
+                // Create cracks
+                createCrack(x, y);
+                
+                // Victory check
+                if (gameState.health <= 0) {
+                    gameState.isDestroyed = true;
+                    gameState.showVictory = true;
+                    soundManager.playSound('break', 1);
+                    createConfetti();
+                }
+                
+                soundManager.playSound('impact', 0.5);
+            }
+        }
+        
+        // ===== ATTACK EFFECTS =====
+        function createFlameAttack(x, y) {
+            for (let i = 0; i < 15; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 3 + Math.random() * 5;
+                gameState.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    life: 1,
+                    type: 'flame',
+                    size: 3 + Math.random() * 5
+                });
+            }
+        }
+        
+        function createRockAttack(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 4 + Math.random() * 6;
+                gameState.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1,
+                    life: 1,
+                    type: 'rock',
+                    size: 4 + Math.random() * 4
+                });
+            }
+        }
+        
+        function createScorpionAttack(x, y) {
+            for (let i = 0; i < 6; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 4;
+                gameState.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    type: 'scorpion',
+                    size: 3 + Math.random() * 3,
+                    rotation: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        
+        function createHurricaneAttack(x, y) {
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 5 + Math.random() * 8;
+                gameState.particles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    type: 'wind',
+                    size: 2 + Math.random() * 3
+                });
+            }
+        }
+        
+        // ===== SCREEN CRACKS =====
+        function createCrack(x, y) {
+            const numCracks = 2 + Math.floor(Math.random() * 2);
+            for (let i = 0; i < numCracks; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const points = [];
+                let currentX = x;
+                let currentY = y;
+                
+                for (let j = 0; j < 20; j++) {
+                    points.push({ x: currentX, y: currentY });
+                    const moveAngle = angle + (Math.random() - 0.5) * 0.5;
+                    const distance = 5 + Math.random() * 15;
+                    currentX += Math.cos(moveAngle) * distance;
+                    currentY += Math.sin(moveAngle) * distance;
+                }
+                
+                gameState.cracks.push({
+                    points: points,
+                    life: 1,
+                    opacity: 0.8
+                });
+            }
+        }
+        
+        // ===== CONFETTI =====
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                gameState.particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8 - 4,
+                    life: 1,
+                    type: 'confetti',
+                    size: 3 + Math.random() * 4,
+                    rotation: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        
+        // ===== UPDATE LOOP =====
+        function update() {
+            if (!gameState.email) return;
+            
+            const email = gameState.email;
+            
+            // Physics
+            email.vy += 0.15;
+            email.vx *= 0.96;
+            email.vy *= 0.96;
+            email.x += email.vx;
+            email.y += email.vy;
+            
+            // Bounds
+            if (email.x < 60) { email.x = 60; email.vx *= -0.7; }
+            if (email.x > canvas.width - 60) { email.x = canvas.width - 60; email.vx *= -0.7; }
+            if (email.y < 50) { email.y = 50; email.vy *= -0.7; }
+            if (email.y > canvas.height - 50) { email.y = canvas.height - 50; email.vy *= -0.7; }
+            
+            // Update particles
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.vy += 0.15;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.015;
+                
+                if (p.life <= 0) {
+                    gameState.particles.splice(i, 1);
+                }
+            }
+            
+            // Update cracks
+            for (let i = gameState.cracks.length - 1; i >= 0; i--) {
+                const crack = gameState.cracks[i];
+                crack.life -= 0.02;
+                if (crack.life <= 0) {
+                    gameState.cracks.splice(i, 1);
+                }
+            }
+        }
+        
+        // ===== RENDER LOOP =====
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (!gameState.email) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('📧 Upload a rejection email to destroy it!', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            // Draw particles
+            gameState.particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                
+                if (p.type === 'flame') {
+                    ctx.fillStyle = `hsl(${Math.random() * 30}, 100%, ${Math.random() * 40 + 40}%)`;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.type === 'rock') {
+                    ctx.fillStyle = '#888';
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.type === 'scorpion') {
+                    ctx.font = '16px Arial';
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillText('🦂', -8, 8);
+                    ctx.restore();
+                } else if (p.type === 'wind') {
+                    ctx.strokeStyle = `rgba(100, 200, 255, ${0.5 * p.life})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x - p.vx, p.y - p.vy);
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                } else if (p.type === 'confetti') {
+                    ctx.fillStyle = ['#ff6b6b', '#ff9ff3', '#54a0ff', '#48dbfb', '#1dd1a1'][Math.floor(Math.random() * 5)];
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                }
+                
+                ctx.restore();
+            });
+            
+            // Draw email
+            ctx.save();
+            ctx.translate(gameState.email.x, gameState.email.y);
+            ctx.rotate(gameState.email.rotation);
+            
+            if (gameState.emailImage) {
+                ctx.globalAlpha = Math.max(0.3, gameState.health / 100);
+                const scale = 0.15;
+                ctx.drawImage(gameState.emailImage, -gameState.emailImage.width * scale / 2, -gameState.emailImage.height * scale / 2, gameState.emailImage.width * scale, gameState.emailImage.height * scale);
+            } else {
+                ctx.fillStyle = `rgba(230, 241, 251, ${Math.max(0.3, gameState.health / 100)})`;
+                ctx.fillRect(-60, -40, 120, 80);
+                ctx.fillStyle = `rgba(226, 75, 74, ${Math.max(0.2, gameState.health / 100)})`;
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('REJECTED', 0, 0);
+            }
+            
+            ctx.restore();
+            
+            // Draw cracks
+            gameState.cracks.forEach(crack => {
+                ctx.save();
+                ctx.globalAlpha = crack.life * crack.opacity;
+                ctx.strokeStyle = 'rgba(255, 107, 107, 0.6)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(crack.points[0].x, crack.points[0].y);
+                for (let i = 1; i < crack.points.length; i++) {
+                    ctx.lineTo(crack.points[i].x, crack.points[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+            
+            // Update and display stats
+            const destructionPercent = 100 - gameState.health;
+            document.getElementById('destructionFill').style.width = destructionPercent + '%';
+            document.getElementById('destructionValue').textContent = Math.max(0, Math.round(destructionPercent)) + '%';
+            document.getElementById('impactFill').style.width = Math.min(100, gameState.totalImpact * 2) + '%';
+            document.getElementById('impactValue').textContent = gameState.totalImpact;
+            
+            // Victory message
+            if (gameState.showVictory && gameState.isDestroyed) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.font = 'bold 60px Arial';
+                ctx.fillStyle = '#ff6b6b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(255, 107, 107, 0.5)';
+                ctx.shadowBlur = 20;
+                ctx.fillText('DESTROYED! 🎉', canvas.width / 2, canvas.height / 2);
+            }
+        }
+        
+        // ===== GAME LOOP =====
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        gameLoop();
+        
+        // ===== RESET GAME =====
+        function resetGame() {
+            gameState.health = 100;
+            gameState.totalImpact = 0;
+            gameState.isDestroyed = false;
+            gameState.showVictory = false;
+            gameState.particles = [];
+            gameState.cracks = [];
+            
+            if (gameState.email) {
+                gameState.email.vx = 0;
+                gameState.email.vy = 0;
+                gameState.email.rotation = 0;
+            }
+        }
+    </script>
+</body>
+</html>
